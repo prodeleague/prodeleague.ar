@@ -1,163 +1,221 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRODE LEAGUE</title>
+<title>PRODE LEAGUE | Sin Limites</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','sans-serif'],display:['Outfit','sans-serif']},colors:{stadium:{950:'#04080f',900:'#08101e',800:'#0f1c30'}}}}}
+</script>
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:Arial,sans-serif;background:#0f172a;color:white}
-header{padding:16px;text-align:center;background:#1e293b}
-header h1{margin:0;font-size:28px} header p{margin:4px 0 0;color:#94a3b8}
-.tabs{display:flex;background:#1e293b;position:sticky;top:0;z-index:10}
-.tabs button{flex:1;padding:14px;border:0;background:transparent;color:white;font-weight:bold;cursor:pointer}
-.tabs button.activo{background:#2563eb}
-.seccion{display:none;padding:14px} .seccion.activa{display:block}
-.card{background:#1e293b;border-radius:14px;padding:14px;margin-bottom:12px}
-.card h3{margin:0 0 8px} .liga{color:#94a3b8;font-size:13px}
-.botones{display:flex;gap:8px;margin-top:10px}
-.botones button{flex:1;padding:12px;border-radius:10px;border:0;font-weight:bold;cursor:pointer;background:#334155;color:white}
-.botones button.sel{background:#2563eb}
-.btn{width:100%;padding:14px;border:0;border-radius:12px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:10px}
-.verde{background:#16a34a;color:white} .rojo{background:#dc2626;color:white} .azul{background:#2563eb;color:white}
-input,select{width:100%;padding:12px;border-radius:10px;border:0;margin-top:8px;background:#334155;color:white}
-.vivo{color:#f87171;font-weight:bold} .final{color:#4ade80;font-weight:bold}
-.jugada{background:#0f172a;border-radius:10px;padding:10px;margin-top:8px}
+body{background:#04080f;color:#f8fafc;min-height:100vh}
+.glass-card{background:rgba(15,28,48,.75);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08)}
+input,button{font:inherit}
+button:disabled{opacity:.4;cursor:not-allowed}
+.navbtn{padding:.5rem 1rem;border-radius:.75rem;font-size:.75rem;font-weight:700;background:#08101e;color:#cbd5e1}
+.navbtn.active{background:#10b981;color:#04080f}
+.pulso{animation:pulso 1.2s infinite}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.3}}
 </style>
 </head>
-<body>
-<header><h1>PRODE LEAGUE</h1><p>Tu Prode, Tus Reglas</p></header>
-<div class="tabs">
-<button id="t-prode" class="activo" onclick="ver('prode')">Mi Prode</button>
-<button id="t-jugadas" onclick="ver('jugadas')">Jugadas</button>
-<button id="t-admin" onclick="ver('admin')">Admin</button>
+<body class="antialiased flex flex-col min-h-screen">
+
+<div id="authScreen" class="fixed inset-0 z-40 bg-stadium-950 flex items-center justify-center p-4 overflow-y-auto">
+<div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-emerald-500/20 my-auto">
+<div class="text-center mb-6">
+<img src="logo.jpg" alt="Prode League Sin Limites" class="w-56 h-56 object-contain mx-auto mb-2 rounded-3xl">
+<p class="text-emerald-400 text-xs font-bold mt-2"><span class="pulso">●</span> EN VIVO - Todos conectados</p>
+<p class="text-slate-400 text-sm mt-1">1 acierto = 1 punto</p>
+</div>
+<div class="grid grid-cols-2 gap-1.5 p-1.5 bg-stadium-900 rounded-2xl mb-5">
+<button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2.5 text-sm font-bold rounded-xl bg-emerald-500 text-stadium-950">Iniciar Sesión</button>
+<button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2.5 text-sm font-bold rounded-xl text-slate-400">Crear Usuario</button>
+</div>
+<div id="authAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold bg-rose-500/20 border border-rose-500/40 text-rose-200"></div>
+<form id="authForm" class="space-y-4">
+<div>
+<label class="block text-xs font-bold uppercase text-slate-300 mb-1">Usuario</label>
+<input id="authUsername" type="text" required minlength="2" maxlength="24" autocomplete="username" placeholder="Tu usuario" class="w-full bg-stadium-950 border border-white/15 rounded-xl px-4 py-3 text-white outline-none focus:border-emerald-500">
+</div>
+<div>
+<label class="block text-xs font-bold uppercase text-slate-300 mb-1">Contraseña</label>
+<input id="authPassword" type="password" required minlength="6" maxlength="72" autocomplete="current-password" placeholder="Mínimo 6 caracteres" class="w-full bg-stadium-950 border border-white/15 rounded-xl px-4 py-3 text-white outline-none focus:border-emerald-500">
+</div>
+<button id="authSubmitBtn" type="submit" class="w-full py-3.5 rounded-xl bg-emerald-500 text-stadium-950 font-display font-extrabold">ENTRAR A JUGAR</button>
+</form>
+<div class="mt-6 pt-4 border-t border-white/10 flex justify-between items-center text-xs text-slate-500">
+<span class="text-emerald-400 font-semibold"><span class="pulso">●</span> EN VIVO</span><span>PRODE LEAGUE</span>
+</div>
+</div>
 </div>
 
-<div id="s-prode" class="seccion activa">
-<div id="vivoBox"></div>
-<h2>🎯 Tu Pronóstico</h2>
-<div id="listaPartidos"></div>
-<button class="btn verde" onclick="enviarProde()">ENVIAR PRODE</button>
+<div id="mainApp" class="hidden flex-1 flex flex-col">
+<header class="bg-stadium-950/90 border-b border-white/10 sticky top-0 z-30">
+<div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<img src="logo.jpg" alt="Prode League" class="w-11 h-11 object-cover rounded-xl">
+<div><span class="font-display font-black text-lg">PRODE <span class="text-emerald-400">LEAGUE</span></span>
+<p class="text-[11px] font-semibold"><span class="text-emerald-400"><span class="pulso">●</span> EN VIVO</span> <span id="leagueRoundBadge" class="text-slate-300">Fecha 1</span></p></div>
+</div>
+<div class="flex items-center gap-2">
+<div class="bg-stadium-800 px-3 py-1.5 rounded-xl text-right"><p id="currentUsernameDisplay" class="text-xs font-bold">Jugador</p><p id="currentUserPointsDisplay" class="text-[10px] text-emerald-400 font-bold">0 pts</p></div>
+<button onclick="logoutUser()" class="p-2.5 rounded-xl bg-stadium-800 text-rose-400"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+</div>
+</div>
+<nav class="max-w-5xl mx-auto px-4 pb-2.5 grid grid-cols-3 sm:flex gap-1.5">
+<button onclick="switchMainTab('play')" id="nav-play" class="navbtn active">Mi Prode</button>
+<button onclick="switchMainTab('ranking')" id="nav-ranking" class="navbtn">Posiciones</button>
+<button onclick="switchMainTab('others')" id="nav-others" class="navbtn">Jugadas</button>
+<button onclick="switchMainTab('admin')" id="nav-admin" class="navbtn hidden">Admin</button>
+</nav>
+</header>
+
+<main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+<section id="section-play" class="space-y-5">
+<div id="boletasBanner"></div>
+<div class="glass-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div><h2 class="font-display font-extrabold text-2xl">Tu Pronóstico</h2><p class="text-xs text-slate-300 mt-1">1 Local • X Empate • 2 Visita • Doble Chance 1X, 12, 2X</p></div>
+<div class="bg-stadium-950 px-4 py-2.5 rounded-2xl border border-amber-500/30"><span class="text-[10px] uppercase text-amber-300 font-bold block">Doble Chance</span><span class="font-display font-black text-xl"><span id="dcUsedCount">0</span> / <span id="dcMaxCount" class="text-amber-400">2</span></span></div>
+</div>
+<div id="submittedLockedBanner" class="hidden p-4 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-center"><p class="font-display font-black text-emerald-300 text-lg">PRODE ENVIADA · MUCHA SUERTE</p><p class="text-xs mt-1">Tu jugada quedó bloqueada y no se puede modificar.</p></div>
+<div id="matchesPlayList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+<div id="submitProdeContainer" class="hidden glass-card rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4"><p id="selectionProgressText" class="text-sm font-bold">0 de 0 partidos</p><button id="submitProdeBtn" onclick="confirmSubmitProde()" class="px-8 py-3.5 rounded-2xl bg-emerald-500 text-stadium-950 font-display font-black">ENVIAR PRODE</button></div>
+</section>
+
+<section id="section-ranking" class="hidden space-y-5">
+<div class="glass-card rounded-3xl p-5"><h2 class="font-display font-extrabold text-2xl mb-1">Tabla de Posiciones</h2><p class="text-xs text-emerald-400 font-bold mb-4"><span class="pulso">●</span> EN VIVO - Se actualiza sola cuando el admin pone resultados</p><div class="overflow-x-auto rounded-2xl border border-white/10"><table class="w-full text-left text-sm"><thead class="bg-stadium-900 text-xs uppercase text-slate-400"><tr><th class="p-3 text-center">#</th><th class="p-3">Participante</th><th class="p-3 text-center">Estado</th><th class="p-3 text-right">Puntos</th></tr></thead><tbody id="rankingTableBody" class="divide-y divide-white/5"></tbody></table></div>
+<p class="text-xs text-slate-400 mt-3">En Jugadas podés ver la jugada de cada uno.</p></div>
+</section>
+
+<section id="section-others" class="hidden space-y-5">
+<div class="glass-card rounded-3xl p-5"><div class="flex flex-col sm:flex-row justify-between gap-3 mb-4"><h2 class="font-display font-extrabold text-2xl">Jugadas</h2><input id="searchParticipantInput" oninput="renderOthersPredictions()" placeholder="Buscar jugador..." class="bg-stadium-950 border border-white/15 rounded-xl px-4 py-2 text-sm"></div><div id="othersPredictionsContainer" class="space-y-3"></div></div>
+</section>
+
+<section id="section-admin" class="hidden space-y-5">
+<div class="glass-card rounded-3xl p-5 border border-amber-500/30 space-y-6">
+<div class="flex justify-between items-center"><h2 class="font-display font-extrabold text-xl text-amber-400">Panel Administrador</h2><button onclick="switchMainTab('play')" class="px-3 py-1.5 rounded-xl bg-stadium-950 text-xs font-bold">Salir Admin</button></div>
+<p class="text-xs text-emerald-400 font-bold"><span class="pulso">●</span> EN VIVO - Todo lo que hagas acá les salta a todos al instante</p>
+<div class="bg-stadium-950 p-4 rounded-2xl border border-rose-500/30">
+<p class="font-bold text-sm mb-1">🔒 Control de Boletas</p>
+<p id="estadoBoletasAdmin" class="text-xs text-slate-300 mb-3">Boletas abiertas</p>
+<button id="btnBoletasAdmin" onclick="toggleBoletas()" class="w-full py-3 rounded-xl bg-rose-500 text-white font-bold text-sm">⛔ CERRAR BOLETAS</button>
+<p class="text-[11px] text-slate-400 mt-2">Cuando cerrás, en todos los celus aparece cerrado y nadie puede jugar.</p>
+</div>
+<div class="bg-stadium-950 p-4 rounded-2xl border border-orange-500/40">
+<p class="font-bold text-sm mb-1">🧹 Limpiar Jugadas - Restablecer todo</p>
+<p class="text-[11px] text-slate-400 mb-3">Borra todas las jugadas, borra los resultados, abre las boletas y deja todo en 0. Les salta a todos en vivo.</p>
+<button onclick="limpiarJugadas()" class="w-full py-3 rounded-xl bg-orange-500 text-stadium-950 font-bold text-sm">🧹 LIMPIAR JUGADAS Y REESTABLECER TODO</button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="bg-stadium-950 p-3.5 rounded-2xl"><label class="text-xs font-bold text-amber-300 block mb-1">Doble Chance permitidas - Vos elegís cuántas</label><div class="flex gap-2"><input id="adminMaxDoubleChance" type="number" min="0" max="50" class="w-24 bg-stadium-900 border border-white/15 rounded-xl px-3 py-2 font-bold"><button onclick="saveLeagueSettings()" class="px-4 py-2 rounded-xl bg-amber-500 text-stadium-950 font-bold text-xs">Guardar</button></div><p class="text-[11px] text-slate-400 mt-1">Ej: 0 = sin doble, 2 = 2 dobles por jugador</p></div>
+<div class="bg-stadium-950 p-3.5 rounded-2xl"><label class="text-xs font-bold text-emerald-300 block mb-1">Nombre de la Fecha</label><div class="flex gap-2"><input id="adminRoundName" type="text" class="min-w-0 flex-1 bg-stadium-900 border border-white/15 rounded-xl px-3 py-2 text-sm"><button onclick="saveLeagueSettings()" class="px-4 py-2 rounded-xl bg-emerald-500 text-stadium-950 font-bold text-xs">Guardar</button></div></div>
+</div>
+<form id="matchForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 bg-stadium-950 p-4 rounded-2xl">
+<input id="adminHomeTeam" required placeholder="Equipo Local" class="bg-stadium-900 border border-white/15 rounded-xl px-3 py-2.5 text-sm">
+<input id="adminAwayTeam" required placeholder="Equipo Visitante" class="bg-stadium-900 border border-white/15 rounded-xl px-3 py-2.5 text-sm">
+<input id="adminMatchTime" required placeholder="Día y Hora" class="bg-stadium-900 border border-white/15 rounded-xl px-3 py-2.5 text-sm">
+<button class="py-2.5 px-4 rounded-xl bg-emerald-500 text-stadium-950 font-bold text-sm">Agregar Partido</button>
+</form>
+<div><h3 class="font-bold mb-2">Partidos y Resultados Oficiales - Solo Admin pone quién ganó</h3><p class="text-xs text-slate-400 mb-2">Acá podés cambiar los partidos, poner resultados y borrar. Todo en vivo.</p><div id="adminMatchesList" class="space-y-2.5"></div></div>
+<div><h3 class="font-bold mb-2">Participantes</h3><div id="adminUsersList" class="space-y-2"></div></div>
+</div>
+</section>
+</main>
 </div>
 
-<div id="s-jugadas" class="seccion">
-<h2>🎯 Jugadas (En Vivo)</h2>
-<div id="listaJugadas"></div>
-</div>
+<div id="confirmSendModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"><div class="glass-card w-full max-w-sm rounded-3xl p-6 text-center"><h3 class="font-display font-extrabold text-xl">¿Enviar tu Prode?</h3><p class="text-xs text-slate-300 mt-2">Una vez enviada no podrás modificarla.</p><div class="grid grid-cols-2 gap-2 mt-5"><button onclick="document.getElementById('confirmSendModal').classList.add('hidden')" class="py-3 rounded-xl bg-stadium-800 text-xs font-bold">Volver</button><button onclick="executeSubmitProde()" class="py-3 rounded-xl bg-emerald-500 text-stadium-950 font-extrabold text-xs">CONFIRMAR</button></div></div></div>
+<div id="successProdeModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"><div class="glass-card w-full max-w-sm rounded-3xl p-7 border-2 border-emerald-400 text-center"><h2 class="font-display font-black text-2xl">PRODE ENVIADA · MUCHA SUERTE</h2><button onclick="document.getElementById('successProdeModal').classList.add('hidden')" class="mt-5 w-full py-3 rounded-xl bg-emerald-500 text-stadium-950 font-black text-sm">LISTO</button></div></div>
+<div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-<div id="s-admin" class="seccion">
-<h2>🔐 Control de Boletas</h2>
-<div class="card"><p id="estadoBoletas">Boletas abiertas - todos pueden jugar</p>
-<button id="btnBoletas" class="btn rojo" onclick="toggleBoletas()">⛔ CERRAR BOLETAS</button></div>
-<h2>➕ Agregar Partido</h2>
-<div class="card">
-<input id="inLocal" placeholder="Local Ej: Cruz Azul">
-<input id="inVisita" placeholder="Visitante Ej: Chivas">
-<input id="inLiga" placeholder="Liga Ej: Liga MX">
-<select id="inFecha"><option>Hoy</option><option>Mañana</option></select>
-<button class="btn azul" onclick="agregarPartido()">Agregar Partido</button>
-</div>
-<h2>📊 Ranking</h2>
-<div id="ranking"></div>
-</div>
-
-<script>
-let partidos = JSON.parse(localStorage.getItem('pl_partidos')||'[]');
-if(partidos.length===0){
-partidos=[
-{local:'Psg',visita:'Monaco',liga:'Ligue 1',fecha:'Hoy',estado:'Final: 1'},
-{local:'Barcelona',visita:'Osasuna',liga:'LaLiga',fecha:'Hoy',estado:'Final: 2'},
-{local:'Cruz Azul',visita:'Chivas',liga:'Liga MX',fecha:'Hoy',estado:'Por jugar'}
-];
-guardar();
-}
-let jugadas = JSON.parse(localStorage.getItem('pl_jugadas')||'[]');
-let boletasCerradas = localStorage.getItem('pl_cerradas')==='1';
-let seleccion = {};
-function guardar(){localStorage.setItem('pl_partidos',JSON.stringify(partidos));localStorage.setItem('pl_jugadas',JSON.stringify(jugadas));localStorage.setItem('pl_cerradas',boletasCerradas?'1':'0');}
-function ver(s){
-document.querySelectorAll('.seccion').forEach(e=>e.classList.remove('activa'));
-document.querySelectorAll('.tabs button').forEach(e=>e.classList.remove('activo'));
-document.getElementById('s-'+s).classList.add('activa');
-document.getElementById('t-'+s).classList.add('activo');
-render();
-}
-function toggleBoletas(){boletasCerradas=!boletasCerradas;guardar();render();}
-function agregarPartido(){
-const l=document.getElementById('inLocal').value.trim(), v=document.getElementById('inVisita').value.trim(), li=document.getElementById('inLiga').value.trim()||'Liga', f=document.getElementById('inFecha').value;
-if(!l||!v) return alert('Pone local y visitante');
-partidos.push({local:l,visita:v,liga:li,fecha:f,estado:'Por jugar'}); guardar(); render(); alert('Partido agregado!');
-}
-function elegir(i,valor,btn){seleccion[i]=valor; btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('sel')); btn.classList.add('sel');}
-function enviarProde(){
-if(boletasCerradas) return alert('⛔ BOLETAS CERRADAS - El admin cerró la fecha');
-let nuevas=0;
-for(let i in seleccion){let p=partidos[i]; jugadas.push({partido:p.local+' vs '+p.visita, pron:seleccion[i], nombre:'tuprode'}); nuevas++;}
-if(!nuevas) return alert('Elegí al menos un partido');
-seleccion={}; guardar(); render(); alert('¡Prode enviado!');
-}
-function render(){
-document.getElementById('estadoBoletas').textContent = boletasCerradas ? '⛔ BOLETAS CERRADAS - El admin cerró la fecha. Ya no se puede jugar ni modificar.' : 'Boletas abiertas - todos pueden jugar';
-document.getElementById('btnBoletas').textContent = boletasCerradas ? '✅ ABRIR BOLETAS' : '⛔ CERRAR BOLETAS';
-document.getElementById('btnBoletas').className = 'btn '+(boletasCerradas?'verde':'rojo');
-let html='';
-partidos.forEach((p,i)=>{
-html+=`<div class="card"><div class="liga">${p.fecha} - ${p.liga}</div><h3>${p.local} vs ${p.visita}</h3><div class="vivo" id="vivo-${i}">${p.estado}</div><div class="botones"><button onclick="elegir(${i},'1',this)">1 Local</button><button onclick="elegir(${i},'X',this)">X Empate</button><button onclick="elegir(${i},'2',this)">2 Visita</button></div></div>`;
-});
-document.getElementById('listaPartidos').innerHTML=html;
-document.getElementById('listaJugadas').innerHTML = jugadas.length? jugadas.map(j=>`<div class="jugada" data-pronostico="${j.pron}"><b>${j.nombre}</b><br>${j.partido} - ${j.pron}</div>`).join('') : 'No hay jugadas enviadas todavía';
-let pts = parseInt(localStorage.getItem('misPuntos')||'0');
-document.getElementById('ranking').innerHTML=`<div class="card"><b>tuprode</b> - ${pts} puntos</div>`;
-}
-render();
-
-// ===== AUTOMATICO TOTAL - 21 LIGAS =====
-async function mostrarVivoTodos(){
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getDatabase,ref,onValue,set,update,remove} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+const firebaseConfig={
+apiKey:"AIzaSyBN-4tKPcvHpuQ6Wtn44MdEwEprQyUTe-Y",
+authDomain:"prodeleaguear.firebaseapp.com",
+databaseURL:"https://prodeleaguear-default-rtdb.firebaseio.com",
+projectId:"prodeleaguear",
+storageBucket:"prodeleaguear.firebasestorage.app",
+messagingSenderId:"247266716344",
+appId:"1:247266716344:web:400882c13d0c173bbd624d",
+measurementId:"G-R07649NLXK"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const database=getDatabase(app);
+let db={settings:{roundName:"Fecha 1",maxDoubleChance:2,boletasCerradas:false},matches:[],profiles:{},predictions:{}};
+let currentUser=null,authMode="login",draftPicks={};
+const $=id=>document.getElementById(id);
+const cleanName=s=>s.trim().toLowerCase();
+const userEmail=name=>cleanName(name)+"@prodeleague.local";
+const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){const el=document.createElement("div");el.className="bg-stadium-900 border border-emerald-500/40 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg";el.textContent=msg;$("toastContainer").appendChild(el);setTimeout(()=>el.remove(),2800);}
+function userProfile(uid){return db.profiles?.[uid]||{}}
+function myPred(){return db.predictions?.[currentUser?.uid]||{}}
+function score(uid){let n=0;const p=db.predictions?.[uid]||{};for(const m of db.matches||[]){if(m.result&&p.picks?.[m.id]&&p.picks[m.id].includes(m.result))n++;}return n;}
+function admin(){if(!currentUser) return false;const nombre=(db.profiles?.[currentUser.uid]?.username||"").toLowerCase();return nombre==="tuprode";}
+function boletasCerradas(){return db.settings.boletasCerradas===true;}
+function switchAuthTab(mode){authMode=mode;$("authAlert").classList.add("hidden");$("tabLoginBtn").className=mode==="login"?"py-2.5 text-sm font-bold rounded-xl bg-emerald-500 text-stadium-950":"py-2.5 text-sm font-bold rounded-xl text-slate-400";$("tabRegisterBtn").className=mode==="register"?"py-2.5 text-sm font-bold rounded-xl bg-emerald-500 text-stadium-950":"py-2.5 text-sm font-bold rounded-xl text-slate-400";$("authSubmitBtn").textContent=mode==="login"?"ENTRAR A JUGAR":"CREAR USUARIO";}
+function authError(msg){$("authAlert").textContent=msg;$("authAlert").classList.remove("hidden");}
+async function authSubmit(e){e.preventDefault();const name=$("authUsername").value.trim();const pass=$("authPassword").value;if(!/^[a-zA-Z0-9_]{2,24}$/.test(name)){authError("Usá entre 2 y 24 caracteres: letras, números o guion bajo.");return;}if(pass.length<6){authError("La contraseña debe tener al menos 6 caracteres.");return;}try{if(authMode==="register"){const cred=await createUserWithEmailAndPassword(auth,userEmail(name),pass);await set(ref(database,"usernames/"+cleanName(name)),cred.user.uid);await set(ref(database,"profiles/"+cred.user.uid),{username:name,createdAt:Date.now()});draftPicks={};}else{await signInWithEmailAndPassword(auth,userEmail(name),pass);}$("authAlert").classList.add("hidden");}catch(err){const messages={"auth/email-already-in-use":"Ese usuario ya existe. Iniciá sesión.","auth/invalid-credential":"Usuario o contraseña incorrectos.","auth/invalid-email":"No se pudo validar el usuario.","auth/weak-password":"La contraseña debe tener al menos 6 caracteres.","auth/too-many-requests":"Demasiados intentos. Probá más tarde."};authError(messages[err.code]||err.message||"No se pudo iniciar sesión.");}}
+function logoutUser(){signOut(auth)}
+function switchMainTab(tab){if(tab==="admin"&&!admin()){toast("Tu cuenta no tiene permisos de administrador");return;}["play","ranking","others","admin"].forEach(t=>{$("section-"+t).classList.toggle("hidden",t!==tab);$("nav-"+t).classList.toggle("active",t===tab);});renderAll();}
+async function toggleBoletas(){try{await update(ref(database,"settings"),{boletasCerradas:!boletasCerradas()});toast(boletasCerradas()?"Boletas abiertas":"Boletas cerradas - nadie puede jugar");}catch(e){toast("No tenés permiso");}}
+async function limpiarJugadas(){
+  if(!confirm("¿Seguro? Se borran TODAS las jugadas, se borran los resultados y se abren las boletas. Los partidos quedan para que los cambies.")) return;
   try{
-    const ligas = ['arg.1','bra.1','mex.1','chi.1','uru.1','col.1','esp.1','eng.1','ita.1','ger.1','fra.1','por.1','ned.1','bel.1','tur.1','uefa.champions','uefa.europa','uefa.europa.conf','conmebol.libertadores','conmebol.sudamericana','fifa.cwc'];
-    let vivoHtml='';
-    for(const liga of ligas){
-      const r = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+liga+'/scoreboard');
-      const d = await r.json();
-      for(const ev of d.events){
-        const comp = ev.competitions[0];
-        const local = comp.competitors.find(c=>c.homeAway==='home');
-        const visita = comp.competitors.find(c=>c.homeAway==='away');
-        const marcador = local.score + ' - ' + visita.score;
-        const estado = ev.status.type.state;
-        const minuto = ev.status.displayClock || '';
-        const nL = local.team.shortDisplayName;
-        const nV = visita.team.shortDisplayName;
-        // Actualizar partido de mi prode si coincide
-        partidos.forEach((p,idx)=>{
-          if((p.local.toLowerCase().includes(nL.toLowerCase())||nL.toLowerCase().includes(p.local.toLowerCase())) && (p.visita.toLowerCase().includes(nV.toLowerCase())||nV.toLowerCase().includes(p.visita.toLowerCase()))){
-            if(estado==='in'){ p.estado='🔴 EN VIVO '+minuto+' - '+marcador; }
-            if(estado==='post'){ 
-              p.estado='Final: '+marcador;
-              const ganador = parseInt(local.score) > parseInt(visita.score) ? '1' : parseInt(local.score) < parseInt(visita.score) ? '2' : 'X';
-              jugadas.forEach(j=>{
-                if(j.partido.includes(p.local) && !j.calculado){
-                  j.calculado=true;
-                  if(j.pron===ganador){ j.resultado='✅ ACIERTO +1 punto'; let pts=parseInt(localStorage.getItem('misPuntos')||'0'); localStorage.setItem('misPuntos',pts+1); }
-                  else j.resultado='❌ FALLASTE';
-                }
-              });
-              guardar();
-            }
-          }
-        });
-        if(estado==='in'){
-          vivoHtml+=`<div class="card"><div class="vivo">🔴 EN VIVO ${minuto}</div><h3>${nL} ${marcador} ${nV}</h3></div>`;
-        }
-      }
-    }
-    if(vivoHtml) document.getElementById('vivoBox').innerHTML='<h2>🔴 Partidos En Vivo</h2>'+vivoHtml;
-    else document.getElementById('vivoBox').innerHTML='<div class="card">No hay partidos en vivo ahora</div>';
-    guardar(); render();
-  }catch(e){}
+    await remove(ref(database,"predictions"));
+    for(const m of db.matches){ await update(ref(database,"matches/"+m.id),{result:""}); }
+    await update(ref(database,"settings"),{boletasCerradas:false});
+    draftPicks={};
+    toast("✅ Todo limpio - Jugadas borradas, resultados en 0, boletas abiertas");
+  }catch(e){ toast("No tenés permiso"); }
 }
-mostrarVivoTodos();
-setInterval(mostrarVivoTodos, 30000);
+function selectMatchPick(id,code){if(!currentUser||myPred().submitted)return;if(boletasCerradas()){toast("⛔ BOLETAS CERRADAS - El admin cerró la fecha");return;}if(draftPicks[id]===code){delete draftPicks[id];}else{if(["1X","12","2X"].includes(code)){const used=Object.entries(draftPicks).filter(([k,v])=>k!==id&&["1X","12","2X"].includes(v)).length;if(used>=Number(db.settings.maxDoubleChance||0)){toast("Máximo "+db.settings.maxDoubleChance+" Doble Chance permitidas");return;}}draftPicks[id]=code;}renderPlay();}
+function confirmSubmitProde(){if(boletasCerradas()){toast("⛔ BOLETAS CERRADAS");return;}if(Object.keys(draftPicks).length!==(db.matches||[]).length){toast("Completá todos los partidos antes de enviar");return;}$("confirmSendModal").classList.remove("hidden");}
+async function executeSubmitProde(){$("confirmSendModal").classList.add("hidden");try{await set(ref(database,"predictions/"+currentUser.uid),{picks:{...draftPicks},submitted:true,submittedAt:Date.now()});$("successProdeModal").classList.remove("hidden");}catch(e){toast("No se pudo enviar. Revisá tu conexión.");}}
+function renderPlay(){
+const pred=myPred();const submitted=pred.submitted===true;const picks=submitted?(pred.picks||{}):draftPicks;const dc=Object.values(picks).filter(v=>["1X","12","2X"].includes(v)).length;
+$("dcUsedCount").textContent=dc;$("dcMaxCount").textContent=db.settings.maxDoubleChance??2;
+$("submittedLockedBanner").classList.toggle("hidden",!submitted);
+$("submitProdeContainer").classList.toggle("hidden",submitted||!currentUser||!db.matches.length||boletasCerradas());
+$("boletasBanner").innerHTML=boletasCerradas()?`<div class="p-4 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-center"><p class="font-display font-black text-rose-300">⛔ BOLETAS CERRADAS</p><p class="text-xs mt-1">El admin cerró la fecha. Ya no se puede jugar ni modificar.</p></div>`:`<div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center text-xs font-bold text-emerald-300">✅ BOLETAS ABIERTAS - Podés jugar</div>`;
+const btn=(m,c,label,isdc)=>{const on=picks[m.id]===c;const cls=on?(isdc?"bg-amber-500 text-stadium-950":"bg-emerald-500 text-stadium-950"):"bg-stadium-950 border-white/10 text-slate-300";return `<button ${submitted||boletasCerradas()?"disabled":`onclick="selectMatchPick('${escapeHTML(m.id)}','${c}')"`} class="py-2.5 rounded-xl border text-xs font-bold ${cls}">${label}</button>`;};
+$("matchesPlayList").innerHTML=db.matches.length?db.matches.map(m=>`
+<div class="glass-card rounded-3xl p-4 space-y-3">
+<div class="flex justify-between text-[11px] text-slate-400"><span>${escapeHTML(m.matchTime)}</span><span>${m.result?"Final: "+escapeHTML(m.result):"Por jugar"}</span></div>
+<div class="flex items-center justify-between font-display font-extrabold text-base"><span>${escapeHTML(m.homeTeam)}</span><span class="text-xs text-slate-500">VS</span><span>${escapeHTML(m.awayTeam)}</span></div>
+<div class="grid grid-cols-3 gap-2">${btn(m,"1","1 (Local)",false)}${btn(m,"X","X (Empate)",false)}${btn(m,"2","2 (Visita)",false)}</div>
+${Number(db.settings.maxDoubleChance)>0?`<div class="grid grid-cols-3 gap-2">${btn(m,"1X","1X",true)}${btn(m,"12","12",true)}${btn(m,"2X","2X",true)}</div>`:""}
+</div>`).join(""):`<div class="glass-card rounded-3xl p-6 text-center text-slate-400 text-sm">Todavía no hay partidos. El admin los va a cargar.</div>`;
+const done=Object.keys(picks).length;$("selectionProgressText").textContent=`Completaste ${done} de ${db.matches.length} partidos`;$("submitProdeBtn").disabled=done!==db.matches.length;
+}
+function renderRanking(){const rows=Object.entries(db.profiles||{}).map(([uid,p])=>({uid,name:p.username||"Jugador",pts:score(uid),submitted:db.predictions?.[uid]?.submitted===true})).sort((a,b)=>b.pts-a.pts);$("rankingTableBody").innerHTML=rows.length?rows.map((u,i)=>`<tr><td class="p-3 text-center text-slate-400">${i+1}</td><td class="p-3 font-bold">${escapeHTML(u.name)}</td><td class="p-3 text-center text-xs text-slate-400">${u.submitted?"Enviada":"Pendiente"}</td><td class="p-3 text-right font-display font-black text-emerald-400">${u.pts}</td></tr>`).join(""):`<tr><td colspan="4" class="p-6 text-center text-slate-400">Aún no hay jugadores</td></tr>`;}
+function renderOthersPredictions(){const q=($("searchParticipantInput").value||"").toLowerCase();const rows=Object.entries(db.profiles||{}).filter(([uid,p])=>(p.username||"").toLowerCase().includes(q));$("othersPredictionsContainer").innerHTML=rows.length?rows.map(([uid,p])=>{const pr=db.predictions?.[uid]||{};return `<div class="bg-stadium-950 p-4 rounded-2xl border border-white/10"><div class="flex justify-between font-bold text-sm mb-2"><span>${escapeHTML(p.username)}</span><span class="text-emerald-400">${score(uid)} pts</span></div>${!pr.submitted?`<p class="text-xs text-slate-500">Todavía no envió su Prode</p>`:`<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">${db.matches.map(m=>`<div class="flex justify-between bg-stadium-900 px-3 py-1.5 rounded-lg"><span>${escapeHTML(m.homeTeam)} vs ${escapeHTML(m.awayTeam)}</span><b class="text-emerald-400">${escapeHTML(pr.picks?.[m.id]||"-")}</b></div>`).join("")}</div>`}</div>`;}).join(""):`<p class="text-center text-slate-400 text-sm py-4">Sin resultados</p>`;}
+async function saveLeagueSettings(){try{await update(ref(database,"settings"),{maxDoubleChance:Math.max(0,Math.min(50,Number($("adminMaxDoubleChance").value)||0)),roundName:$("adminRoundName").value.trim()||"Fecha 1"});toast("Configuración guardada");}catch(e){toast("No tenés permiso para guardar");}}
+async function saveMatch(e){e.preventDefault();const id="m_"+Date.now();try{await set(ref(database,"matches/"+id),{id,homeTeam:$("adminHomeTeam").value.trim(),awayTeam:$("adminAwayTeam").value.trim(),matchTime:$("adminMatchTime").value.trim(),result:""});e.target.reset();toast("Partido agregado - les saltó a todos en vivo");}catch(e){toast("No tenés permiso para agregar partidos");}}
+async function setResult(id,result){try{await update(ref(database,"matches/"+id),{result});toast("Resultado puesto - tabla actualizada en vivo");}catch(e){toast("No tenés permiso para cambiar resultados");}}
+async function deleteMatch(id){if(!confirm("¿Eliminar este partido?"))return;try{await remove(ref(database,"matches/"+id));}catch(e){toast("No tenés permiso para eliminar partidos");}}
+async function editMatch(id){
+  const m=db.matches.find(x=>x.id===id); if(!m) return;
+  const nuevoLocal=prompt("Equipo Local:", m.homeTeam); if(nuevoLocal===null) return;
+  const nuevoVis=prompt("Equipo Visitante:", m.awayTeam); if(nuevoVis===null) return;
+  const nuevoHora=prompt("Día y Hora:", m.matchTime); if(nuevoHora===null) return;
+  try{ await update(ref(database,"matches/"+id),{homeTeam:nuevoLocal.trim()||m.homeTeam, awayTeam:nuevoVis.trim()||m.awayTeam, matchTime:nuevoHora.trim()||m.matchTime}); toast("Partido cambiado en vivo"); }catch(e){ toast("No tenés permiso"); }
+}
+async function deleteUser(uid){if(!confirm("¿Eliminar el perfil y sus pronósticos?"))return;try{await remove(ref(database,"profiles/"+uid));await remove(ref(database,"predictions/"+uid));toast("Perfil eliminado");}catch(e){toast("No tenés permiso para eliminar participantes");}}
+function renderAdmin(){if(!admin())return;$("adminMaxDoubleChance").value=db.settings.maxDoubleChance??2;$("adminRoundName").value=db.settings.roundName||"Fecha 1";$("estadoBoletasAdmin").textContent=boletasCerradas()?"⛔ BOLETAS CERRADAS - Nadie puede jugar":"✅ BOLETAS ABIERTAS - Todos pueden jugar";$("btnBoletasAdmin").textContent=boletasCerradas()?"✅ ABRIR BOLETAS":"⛔ CERRAR BOLETAS";$("btnBoletasAdmin").className="w-full py-3 rounded-xl font-bold text-sm "+(boletasCerradas()?"bg-emerald-500 text-stadium-950":"bg-rose-500 text-white");$("adminMatchesList").innerHTML=db.matches.length?db.matches.map(m=>`<div class="bg-stadium-950 p-3 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"><div><p class="font-bold">${escapeHTML(m.homeTeam)} vs ${escapeHTML(m.awayTeam)}</p><p class="text-slate-400">${escapeHTML(m.matchTime)}</p></div><div class="flex flex-wrap gap-1.5">${["1","X","2",""].map(r=>`<button onclick="setResult('${escapeHTML(m.id)}','${r}')" class="px-2.5 py-1 rounded-lg font-bold ${m.result===r?"bg-amber-500 text-stadium-950":"bg-stadium-800"}">${r||"Pendiente"}</button>`).join("")}<button onclick="editMatch('${escapeHTML(m.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">Cambiar</button><button onclick="deleteMatch('${escapeHTML(m.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Borrar</button></div></div>`).join(""):`<p class="text-xs text-slate-400">No hay partidos todavía. Agregá el primero arriba.</p>`;$("adminUsersList").innerHTML=Object.entries(db.profiles).map(([uid,p])=>`<div class="bg-stadium-950 p-3 rounded-xl flex justify-between items-center text-xs"><span class="font-bold">${escapeHTML(p.username)} (${score(uid)} pts)</span><button onclick="deleteUser('${uid}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Eliminar perfil</button></div>`).join("");}
+function renderAll(){if(!currentUser)return;const p=userProfile(currentUser.uid);$("leagueRoundBadge").textContent=db.settings.roundName||"Fecha 1";$("currentUsernameDisplay").textContent=p.username||"Jugador";$("currentUserPointsDisplay").textContent=score(currentUser.uid)+" pts";$("nav-admin").classList.toggle("hidden",!admin());renderPlay();renderRanking();renderOthersPredictions();if(admin())renderAdmin();if(window.lucide)window.lucide.createIcons();}
+let escuchando=false;
+function listenData(){if(escuchando)return;escuchando=true;onValue(ref(database),snap=>{const raw=snap.val()||{};db.settings=raw.settings||{roundName:"Fecha 1",maxDoubleChance:2,boletasCerradas:false};db.matches=raw.matches?Object.values(raw.matches):[];db.profiles=raw.profiles||{};db.predictions=raw.predictions||{};if(!db.predictions?.[currentUser?.uid]?.submitted && Object.keys(db.predictions||{}).length===0){draftPicks={};}renderAll();},err=>{console.error(err);});}
+$("authForm").addEventListener("submit",authSubmit);$("matchForm").addEventListener("submit",saveMatch);
+Object.assign(window,{switchAuthTab,logoutUser,switchMainTab,selectMatchPick,confirmSubmitProde,executeSubmitProde,saveLeagueSettings,setResult,deleteMatch,editMatch,deleteUser,renderOthersPredictions,toggleBoletas,limpiarJugadas});
+onAuthStateChanged(auth,user=>{currentUser=user;if(user){$("authScreen").classList.add("hidden");$("mainApp").classList.remove("hidden");listenData();}else{$("mainApp").classList.add("hidden");$("authScreen").classList.remove("hidden");}});
+if(window.lucide)window.lucide.createIcons();
 </script>
 </body>
 </html>
-
